@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>World Cup Predictions</title>
+  <style>
+    body { font-family: Arial; max-width: 800px; margin: 20px auto; }
+    .box { padding: 10px; border: 1px solid #ccc; margin-bottom: 10px; }
+    button { margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>⚽ World Cup Predictor</h1>
+
+<div class="box">
+  <h3>Add Match Prediction</h3>
+
+  <input id="teamA" placeholder="Team A">
+  <input id="teamB" placeholder="Team B">
+
+  <br><br>
+
+  <label>Phase:</label>
+  <select id="phase">
+    <option value="group">Group (Win/Draw/Loss)</option>
+    <option value="knockout">Knockout (Winner only)</option>
+  </select>
+
+  <br><br>
+
+  <label>Your prediction:</label>
+  <select id="prediction">
+    <option value="A">Team A wins</option>
+    <option value="B">Team B wins</option>
+    <option value="D">Draw</option>
+  </select>
+
+  <br><br>
+
+  <button onclick="addPrediction()">Add Prediction</button>
+</div>
+
+<div class="box">
+  <h3>Enter Actual Result</h3>
+
+  <input id="resultA" placeholder="Team A score / result">
+  <input id="resultB" placeholder="Team B score / result">
+
+  <br><br>
+
+  <button onclick="calculateScore()">Calculate Scores</button>
+</div>
+
+<h2>Leaderboard</h2>
+<div id="scoreboard"></div>
+
+<h2>Predictions</h2>
+<div id="list"></div>
+
+<script>
+let predictions = [];
+
+function addPrediction() {
+  let p = {
+    teamA: document.getElementById("teamA").value,
+    teamB: document.getElementById("teamB").value,
+    phase: document.getElementById("phase").value,
+    prediction: document.getElementById("prediction").value,
+    score: 0,
+    evaluated: false
+  };
+
+  predictions.push(p);
+  render();
+}
+
+function calculateScore() {
+  let rA = document.getElementById("resultA").value;
+  let rB = document.getElementById("resultB").value;
+
+  predictions.forEach(p => {
+    if (p.evaluated) return;
+
+    let actualWinner;
+
+    if (rA === rB) actualWinner = "D";
+    else if (rA > rB) actualWinner = "A";
+    else actualWinner = "B";
+
+    if (p.prediction === actualWinner) {
+      p.score += 1;
+    }
+
+    p.evaluated = true;
+  });
+
+  render();
+}
+
+function render() {
+  let html = "";
+
+  predictions.forEach((p, i) => {
+    html += `
+      <div>
+        <b>${p.teamA} vs ${p.teamB}</b><br>
+        Phase: ${p.phase}<br>
+        Prediction: ${p.prediction}<br>
+        Score: ${p.score}
+      </div><hr>
+    `;
+  });
+
+  document.getElementById("list").innerHTML = html;
+
+  let total = predictions.reduce((sum, p) => sum + p.score, 0);
+  document.getElementById("scoreboard").innerHTML =
+    "<h3>Total points: " + total + "</h3>";
+}
+</script>
+
+</body>
+</html>
